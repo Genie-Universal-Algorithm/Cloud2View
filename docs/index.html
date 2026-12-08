@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cloud2View uses an image generative model and feed-forward point clouds to refine novel views across a camera trajectory.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cloud2View: Enhancing Point Cloud Renderings with Image Generative Priors</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="compare.js" defer></script>
+  <script src="results-data.js" defer></script>
+  <script src="results.js" defer></script>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="wrap">
+    <header class="masthead" id="top">
+      <h1><b>Cloud2View</b>: Enhancing Point Cloud<br class="title-break">
+        Renderings with Image Generative Priors</h1>
+      <p class="authors">
+        <span class="author">Yupeng Fan<sup>1,2</sup></span>,
+        <span class="author">Shuxiang Xie<sup>2</sup></span>,
+        <span class="author">Zhaosheng Wang<sup>2</sup></span>,
+        <span class="author">Wei Shan<sup>2</sup></span>,
+        <span class="author">Maoqing Yao<sup>2</sup></span>
+      </p>
+      <p class="affiliations" aria-label="Author affiliations">
+        <span><sup>1</sup> University of Pennsylvania (<a href="https://upenn.edu/">upenn.edu</a>) – US</span>
+        <span><sup>2</sup> AGIBOT Innovation (Shanghai) Technology Co., Ltd. (<a href="https://agibot.com/">agibot.com</a>) – CN</span>
+      </p>
+      <ul class="resources" aria-label="Project resources">
+        <li>
+          <a class="resource" href="assets/cloud2view-paper.pdf">
+            <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6 2.75h8.5L19 7.25v14H6z M14.5 2.75v4.5H19 M9 11h7 M9 14.5h7 M9 18h4"/>
+            </svg>
+            Paper
+          </a>
+        </li>
+        <li>
+          <a class="resource" href="#video">
+            <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="2.75" y="5" width="18.5" height="14" rx="2.25"/>
+              <path d="m10 9 5 3-5 3z"/>
+            </svg>
+            Video
+          </a>
+        </li>
+        <li>
+          <a class="resource" href="assets/cloud2view-supplement.pdf">
+            <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="7.5" y="6.75" width="12" height="14.5" rx="1"/>
+              <path d="M4.5 17.25V3.75a1 1 0 0 1 1-1h10 M11 11h5 M11 14.5h5 M11 18h3"/>
+            </svg>
+            Supplement
+          </a>
+        </li>
+      </ul>
+    </header>
+
+    <section id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <div class="reading">
+        <p>We present Cloud2View, a framework that uses a pretrained image generative model to turn dense point clouds from feed-forward reconstruction into faithful and temporally stable novel views. The point cloud provides a raw rendering to initialize refinement. It also aligns content from captured images and from the previous output to the target camera, helping preserve appearance across successive views.</p>
+        <p>We first adapt the model to the noisy edges, holes, and color striping of point cloud renderings, then train it on its own feedback to reduce error accumulation. On ScanNet++, Cloud2View improves fidelity to the captured scene relative to the evaluated video models, with comparable visual quality and motion smoothness. With the camera held fixed, average fidelity remains nearly unchanged after the first feedback iteration.</p>
+      </div>
+    </section>
+
+    <section id="comparisons" aria-labelledby="comparisons-title">
+      <h2 id="comparisons-title">Image comparisons</h2>
+      <p>Drag each divider to compare Cloud2View with the raw rendering from the same camera.</p>
+      <div class="comparison-grid">
+        <article aria-labelledby="dining-title">
+          <h3 id="dining-title">Dining room <span class="dataset">ScanNet++</span></h3>
+          <figure class="comparison">
+            <div class="comparison-labels">
+              <span class="comparison-left-label">Raw rendering</span>
+              <span>Cloud2View</span>
+            </div>
+            <div class="comparison-stage">
+              <img class="comparison-before" src="assets/views/scene-1-raw.webp"
+                data-reference="assets/views/scene-1-reference.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="Raw point cloud rendering of the dining room.">
+              <img src="assets/views/scene-1-enhanced.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="The same dining room view refined by Cloud2View.">
+              <div class="comparison-divider" aria-hidden="true"></div>
+            </div>
+            <div class="comparison-controls" hidden>
+              <label class="compare-range" for="dining-divider">
+                <span>Divider<span class="sr-only"> for the dining room</span></span>
+                <input type="range" id="dining-divider" min="0" max="100" value="50">
+              </label>
+              <label class="reference-option">
+                <input type="checkbox"> Compare with ground truth<span class="sr-only"> in the dining room</span>
+              </label>
+            </div>
+            <figcaption>Look at the thin chair rails and the edges of the table.</figcaption>
+          </figure>
+        </article>
+
+        <article aria-labelledby="classroom-title">
+          <h3 id="classroom-title">Classroom <span class="dataset">ScanNet++</span></h3>
+          <figure class="comparison">
+            <div class="comparison-labels">
+              <span class="comparison-left-label">Raw rendering</span>
+              <span>Cloud2View</span>
+            </div>
+            <div class="comparison-stage">
+              <img class="comparison-before" src="assets/views/scene-2-raw.webp"
+                data-reference="assets/views/scene-2-reference.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="Raw point cloud rendering of the classroom.">
+              <img src="assets/views/scene-2-enhanced.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="The same classroom view refined by Cloud2View.">
+              <div class="comparison-divider" aria-hidden="true"></div>
+            </div>
+            <div class="comparison-controls" hidden>
+              <label class="compare-range" for="classroom-divider">
+                <span>Divider<span class="sr-only"> for the classroom</span></span>
+                <input type="range" id="classroom-divider" min="0" max="100" value="50">
+              </label>
+              <label class="reference-option">
+                <input type="checkbox"> Compare with ground truth<span class="sr-only"> in the classroom</span>
+              </label>
+            </div>
+            <figcaption>Look at the ceiling grid and the outlines of the desks.</figcaption>
+          </figure>
+        </article>
+
+        <article aria-labelledby="lounge-title">
+          <h3 id="lounge-title">Lounge <span class="dataset">DL3DV</span></h3>
+          <figure class="comparison">
+            <div class="comparison-labels">
+              <span class="comparison-left-label">Raw rendering</span>
+              <span>Cloud2View</span>
+            </div>
+            <div class="comparison-stage">
+              <img class="comparison-before" src="assets/views/scene-3-raw.webp"
+                data-reference="assets/views/scene-3-reference.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="Raw point cloud rendering of the lounge.">
+              <img src="assets/views/scene-3-enhanced.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="The same lounge view refined by Cloud2View.">
+              <div class="comparison-divider" aria-hidden="true"></div>
+            </div>
+            <div class="comparison-controls" hidden>
+              <label class="compare-range" for="lounge-divider">
+                <span>Divider<span class="sr-only"> for the lounge</span></span>
+                <input type="range" id="lounge-divider" min="0" max="100" value="50">
+              </label>
+              <label class="reference-option">
+                <input type="checkbox"> Compare with ground truth<span class="sr-only"> in the lounge</span>
+              </label>
+            </div>
+            <figcaption>Look at the ceiling and chair edges for speckle and broken contours.</figcaption>
+          </figure>
+        </article>
+
+        <article aria-labelledby="bedroom-title">
+          <h3 id="bedroom-title">Bedroom <span class="dataset">DL3DV</span></h3>
+          <figure class="comparison">
+            <div class="comparison-labels">
+              <span class="comparison-left-label">Raw rendering</span>
+              <span>Cloud2View</span>
+            </div>
+            <div class="comparison-stage">
+              <img class="comparison-before" src="assets/views/scene-4-raw.webp"
+                data-reference="assets/views/scene-4-reference.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="Raw point cloud rendering of the bedroom.">
+              <img src="assets/views/scene-4-enhanced.webp" width="832" height="480"
+                loading="lazy" draggable="false" alt="The same bedroom view refined by Cloud2View.">
+              <div class="comparison-divider" aria-hidden="true"></div>
+            </div>
+            <div class="comparison-controls" hidden>
+              <label class="compare-range" for="bedroom-divider">
+                <span>Divider<span class="sr-only"> for the bedroom</span></span>
+                <input type="range" id="bedroom-divider" min="0" max="100" value="50">
+              </label>
+              <label class="reference-option">
+                <input type="checkbox"> Compare with ground truth<span class="sr-only"> in the bedroom</span>
+              </label>
+            </div>
+            <figcaption>Look at the edges of the dresser and the folds in the bedding.</figcaption>
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section id="video" aria-labelledby="video-title">
+      <h2 id="video-title">Video results</h2>
+      <p class="reading">Explore the original output sequences one scene at a time. Each comparison shows synchronized full views and matching detail crops, followed by fixed-camera tests and a continuous apartment walkthrough.</p>
+      <nav class="result-nav" aria-label="Video results">
+        <a href="#video-systems">Complete systems</a><a href="#video-shared">Shared inputs</a><a href="#video-fixed">Fixed camera</a><a href="#video-apartment">Apartment</a>
+      </nav>
+
+      <article class="result-section" id="video-systems" data-results="systems" aria-labelledby="systems-title">
+        <h3 id="systems-title">Complete-system comparison</h3>
+        <p>The same six source images and target cameras are used by both systems. VGGT-Diff reconstructs its own geometry; Cloud2View uses Pi3X.</p>
+        <div class="result-toolbar" hidden>
+          <div class="scene-options" role="group" aria-label="Scenes for complete-system comparison"><button type="button" data-scene="0" aria-pressed="true">Office</button>
+<button type="button" data-scene="1" aria-pressed="false">Bathroom</button>
+<button type="button" data-scene="2" aria-pressed="false">Workshop</button></div>
+          <label class="method-option" for="systems-method">Compare
+            <select id="systems-method" data-method><option value="vggt" selected>VGGT-Diff</option><option value="raw">Raw rendering</option></select>
+          </label>
+        </div>
+        <figure>
+          <div class="pair-labels"><span data-left-label>VGGT-Diff</span><strong>Cloud2View</strong></div>
+          <video controls playsinline muted preload="none" poster="assets/results/systems-1-vggt.webp"
+            width="1676" height="976"
+            aria-label="Office: VGGT-Diff and Cloud2View" aria-describedby="systems-detail systems-caption">
+            <source src="assets/results/systems-1-vggt.mp4" type="video/mp4">
+            <a href="assets/results/systems-1-vggt.mp4">Open the comparison (MP4)</a>
+          </video>
+          <div class="video-meta"><span id="systems-detail">Full views above; matching 2.6× close-ups below. The orange boxes mark the same region in both views.</span><a data-video-link href="assets/results/systems-1-vggt.mp4" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a></div>
+          <p class="video-error" role="status" hidden></p>
+          <figcaption id="systems-caption">All 80 frames of each trajectory are shown at 15 fps for closer inspection. Cloud2View is always on the right. These are complete-system comparisons, separate from the shared-input experiments below.</figcaption>
+        </figure>
+      </article>
+      <article class="result-section" id="video-shared" data-results="shared" aria-labelledby="shared-title">
+        <h3 id="shared-title">Refinement on shared inputs</h3>
+        <p>All refiners receive the same raw renderings from the same Pi3X geometry, reconstructed from nine source images. Choose a method to compare with Cloud2View.</p>
+        <div class="result-toolbar" hidden>
+          <div class="scene-options" role="group" aria-label="Scenes for refinement on shared inputs"><button type="button" data-scene="0" aria-pressed="true">Stairwell</button>
+<button type="button" data-scene="1" aria-pressed="false">Kitchen</button>
+<button type="button" data-scene="2" aria-pressed="false">Bedroom</button></div>
+          <label class="method-option" for="shared-method">Compare
+            <select id="shared-method" data-method><option value="fastvr" selected>FastVR</option><option value="fa">FixAnything</option><option value="vc">ViewCrafter</option><option value="raw">Raw rendering</option><option value="gt">Ground truth</option></select>
+          </label>
+        </div>
+        <figure>
+          <div class="pair-labels"><span data-left-label>FastVR</span><strong>Cloud2View</strong></div>
+          <video controls playsinline muted preload="none" poster="assets/results/shared-1-fastvr.webp"
+            width="1548" height="1040"
+            aria-label="Stairwell: FastVR and Cloud2View" aria-describedby="shared-detail shared-caption">
+            <source src="assets/results/shared-1-fastvr.mp4" type="video/mp4">
+            <a href="assets/results/shared-1-fastvr.mp4">Open the comparison (MP4)</a>
+          </video>
+          <div class="video-meta"><span id="shared-detail">Full views above; matching 3.2× close-ups below. Both sides use the same frame and crop.</span><a data-video-link href="assets/results/shared-1-fastvr.mp4" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a></div>
+          <p class="video-error" role="status" hidden></p>
+          <figcaption id="shared-caption">The 17-frame path plays forward and backward at 8 fps. FastVR is fine-tuned on our training clips. For ViewCrafter, the shaded bands outside its output are filled with the raw rendering, following the evaluation protocol.</figcaption>
+        </figure>
+      </article>
+      <article class="result-section" id="video-fixed" data-results="fixed" aria-labelledby="fixed-title">
+        <h3 id="fixed-title">When the camera stays fixed</h3>
+        <p>The camera, geometry, raw rendering, and captured references stay fixed. Our models reuse their previous output as history; video baselines receive a static sequence.</p>
+        <div class="result-toolbar" hidden>
+          <div class="scene-options" role="group" aria-label="Scenes for when the camera stays fixed"><button type="button" data-scene="0" aria-pressed="true">Bathroom</button>
+<button type="button" data-scene="1" aria-pressed="false">Kitchen</button>
+<button type="button" data-scene="2" aria-pressed="false">Hallway</button></div>
+          <label class="method-option" for="fixed-method">Compare
+            <select id="fixed-method" data-method><option value="single" selected>Single-frame continuation</option><option value="vggt">VGGT-Diff</option><option value="fa_src6">FixAnything</option><option value="fastvr">FastVR</option></select>
+          </label>
+        </div>
+        <figure>
+          <div class="pair-labels"><span data-left-label>Single-frame continuation</span><strong>Cloud2View</strong></div>
+          <video controls playsinline muted preload="none" poster="assets/results/fixed-1-single.webp"
+            width="1676" height="976"
+            aria-label="Bathroom: Single-frame continuation and Cloud2View" aria-describedby="fixed-detail fixed-caption">
+            <source src="assets/results/fixed-1-single.mp4" type="video/mp4">
+            <a href="assets/results/fixed-1-single.mp4">Open the comparison (MP4)</a>
+          </video>
+          <div class="video-meta"><span id="fixed-detail">Full views above; matching 2.6× close-ups below. Iterations / frames 0–30 play in order at 6 fps.</span><a data-video-link href="assets/results/fixed-1-single.mp4" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a></div>
+          <p class="video-error" role="status" hidden></p>
+          <figcaption id="fixed-caption">The single-frame continuation control has additional single-frame training, but no recurrent training. For the video baselines, frame k corresponds to feedback iteration k; their outputs are not fed back as history.</figcaption>
+        </figure>
+      </article>
+      <figure class="stability-plot">
+        <h4>Mean fidelity over 28 fixed-camera scenes</h4>
+        <a href="assets/results/fixed-camera-curves.svg" target="_blank" rel="noopener" aria-label="Open the full-size fixed-camera stability plot">
+          <img src="assets/results/fixed-camera-curves.svg" width="900" height="480" loading="lazy"
+            alt="PSNR change from iteration or frame 1 to 30 across 28 scenes: Cloud2View approximately 0.00 dB, FastVR minus 0.17 dB, FixAnything minus 0.26 dB, single-frame continuation minus 1.33 dB, and VGGT-Diff minus 1.94 dB.">
+        </a>
+        <figcaption>After the initial feedback improvement, Cloud2View’s mean PSNR remains nearly unchanged. Curves show changes relative to iteration / frame 1; they do not compare absolute reconstruction quality. <a href="assets/results/fixed-camera-curves.csv" download>Download values (CSV)</a>.</figcaption>
+      </figure>
+
+      <article class="result-section" id="video-apartment" aria-labelledby="apartment-title">
+        <h3 id="apartment-title">A robot-captured apartment</h3>
+        <p>From images captured by a mobile robot, we reconstruct the apartment and refine novel views. The continuous walkthrough below follows the complete 45-second camera path through the reconstructed space.</p>
+        <figure>
+          <div class="pair-labels"><span>Raw rendering</span><strong>Cloud2View</strong></div>
+          <video controls playsinline muted preload="none" poster="assets/results/apartment-walkthrough.webp"
+            width="1548" height="512" aria-label="Complete apartment walkthrough: raw rendering and Cloud2View" aria-describedby="walkthrough-caption">
+            <source src="assets/results/apartment-walkthrough.mp4" type="video/mp4">
+            <a href="assets/results/apartment-walkthrough.mp4">Open the apartment walkthrough (MP4)</a>
+          </video>
+          <div class="video-meta"><span>Complete path · 675 frames · 45 seconds</span><a href="assets/results/apartment-walkthrough.mp4" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a></div>
+          <figcaption id="walkthrough-caption">Raw and enhanced views follow the same camera path, shown at the original 15 fps. This is a qualitative application example; long-range and revisit consistency require further evaluation.</figcaption>
+        </figure>
+
+        <div class="room-results" data-results="rooms" aria-labelledby="rooms-title">
+          <h4 id="rooms-title">Closer views of four rooms</h4>
+          <div class="result-toolbar" hidden>
+            <div class="scene-options" role="group" aria-label="Apartment rooms">
+              <button type="button" data-scene="0" aria-pressed="true">Living room</button>
+              <button type="button" data-scene="1" aria-pressed="false">Kitchen</button>
+              <button type="button" data-scene="2" aria-pressed="false">Bedroom 1</button>
+              <button type="button" data-scene="3" aria-pressed="false">Bedroom 2</button>
+            </div>
+          </div>
+          <figure>
+            <div class="pair-labels"><span data-left-label>Raw rendering</span><strong>Cloud2View</strong></div>
+            <video controls playsinline muted preload="none" poster="assets/results/room-1.webp" width="1548" height="512"
+              aria-label="Living room: raw rendering and Cloud2View" aria-describedby="rooms-caption">
+              <source src="assets/results/room-1.mp4" type="video/mp4">
+              <a href="assets/results/room-1.mp4">Open the room comparison (MP4)</a>
+            </video>
+            <div class="video-meta"><span>150 frames per room · 5 seconds · 30 fps</span><a data-video-link href="assets/results/room-1.mp4" target="_blank" rel="noopener">Open video <span aria-hidden="true">↗</span></a></div>
+            <p class="video-error" role="status" hidden></p>
+            <figcaption id="rooms-caption">The same final model is applied to novel camera paths in the living room, kitchen, and two bedrooms.</figcaption>
+          </figure>
+        </div>
+      </article>
+      <p class="playback-note">Use the playback controls to pause or seek. Full views and close-ups always use the same frame; Cloud2View is on the right.</p>
+    </section>
+
+    <section id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Method</h2>
+      <p class="reading">Cloud2View starts with captured images and a target camera path. A feed-forward reconstruction provides a colored point cloud, which initializes the image refinement and determines where reference information belongs in each target view.</p>
+      <ol class="workflow" aria-label="Cloud2View workflow">
+        <li>
+          <img src="assets/views/method-raw.webp" loading="lazy" alt="Raw rendering with gaps and noise around a workbench.">
+          <h3>Render the point cloud</h3>
+          <p>Project the reconstructed points into the target camera to initialize the image model.</p>
+        </li>
+        <li>
+          <div class="reference-views" role="group" aria-label="Three captured views of the same workspace">
+            <img src="assets/views/method-reference-a.webp" loading="lazy" alt="">
+            <img src="assets/views/method-reference-b.webp" loading="lazy" alt="">
+            <img src="assets/views/method-reference-c.webp" loading="lazy" alt="">
+          </div>
+          <h3>Align the references</h3>
+          <p>Use the point cloud to place content from captured views and the previous prediction in the target camera.</p>
+        </li>
+        <li>
+          <img src="assets/views/method-enhanced.webp" loading="lazy" alt="Refined workbench view with cleaner edges and surfaces.">
+          <h3>Refine the view</h3>
+          <p>Generate the enhanced image and pass its latent representation to the next frame.</p>
+        </li>
+      </ol>
+      <figure class="pipeline">
+        <a href="assets/views/pipeline.webp" aria-label="View the full-size Cloud2View pipeline diagram">
+          <img src="assets/views/pipeline.webp" width="2460" height="1066" loading="lazy" decoding="async"
+            alt="Cloud2View pipeline. The raw point cloud rendering initializes the image model. Geometry aligns tokens from the captured references and previous prediction. The image model refines the target view and passes its latent to the next frame.">
+        </a>
+        <figcaption>Cloud2View pipeline. Select the diagram to view it at full size.</figcaption>
+      </figure>
+    </section>
+
+    <p class="paper-link"><a href="assets/cloud2view-paper.pdf">Read the paper (PDF)</a> for the full method and evaluation.</p>
+  </main>
+
+  <footer class="wrap"><a href="#top">Back to top</a></footer>
+</body>
+</html>
