@@ -67,8 +67,8 @@ h3 { margin: 0 0 .45rem; font-size: 1.1875rem; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: .35rem 1.75rem;
-  margin: 0 0 .6rem;
+  gap: .3rem 1.25rem;
+  margin: 0 0 .5rem;
   padding: 0;
   list-style: none;
 }
