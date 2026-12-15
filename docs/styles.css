@@ -72,16 +72,15 @@ h3 { margin: 0 0 .45rem; font-size: 1.1875rem; }
   padding: 0;
   list-style: none;
 }
-.affiliation-logos a { display: inline-flex; align-items: center; }
-.affiliation-logos img { display: block; width: auto; height: auto; }
+.affiliation-logos img { display: block; }
 .affiliations { margin: 0 0 .7rem; color: var(--muted); font-size: .8rem; line-height: 1.65; }
 .affiliations > span { display: block; }
 .affiliations a { font-size: inherit; }
 
 .resources {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: min(400px, 100%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(360px, 100%);
   margin: 0 auto;
   padding: 0;
   list-style: none;
