@@ -62,6 +62,18 @@ h3 { margin: 0 0 .45rem; font-size: 1.1875rem; }
 .authors { margin: 0 0 .65625rem; font-family: var(--heading-font); font-size: .9375rem; }
 .author { display: inline-block; white-space: nowrap; }
 .authors sup, .affiliations sup { font-size: .7em; margin-left: .08em; }
+.affiliation-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem 1.75rem;
+  margin: 0 0 .6rem;
+  padding: 0;
+  list-style: none;
+}
+.affiliation-logos a { display: inline-flex; align-items: center; }
+.affiliation-logos img { display: block; width: auto; height: auto; }
 .affiliations { margin: 0 0 .7rem; color: var(--muted); font-size: .8rem; line-height: 1.65; }
 .affiliations > span { display: block; }
 .affiliations a { font-size: inherit; }

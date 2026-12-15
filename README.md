@@ -6,7 +6,7 @@ Yupeng Fan<sup>1,2</sup>, Shuxiang Xie<sup>2</sup>, Zhaosheng Wang<sup>2</sup>, 
 
 <sup>1</sup> University of Pennsylvania &nbsp;·&nbsp; <sup>2</sup> AGIBOT Innovation (Shanghai) Technology Co., Ltd.
 
-Project page: <https://yupengfan2025-prog.github.io/Cloud2View/>
+Project page: <https://genie-universal-algorithm.github.io/Cloud2View/>
 
 ## Abstract
 
@@ -27,7 +27,7 @@ python -m http.server 8765 --directory docs
   title  = {Cloud2View: Enhancing Point Cloud Renderings with Image Generative Priors},
   author = {Fan, Yupeng and Xie, Shuxiang and Wang, Zhaosheng and Shan, Wei and Yao, Maoqing},
   year   = {2026},
-  note   = {Project page: https://yupengfan2025-prog.github.io/Cloud2View/}
+  note   = {Project page: https://genie-universal-algorithm.github.io/Cloud2View/}
 }
 ```
 
