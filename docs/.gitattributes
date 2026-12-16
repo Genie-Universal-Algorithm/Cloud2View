@@ -1,0 +1,5 @@
+# GitHub Linguist treats docs/ as documentation and leaves it out of the
+# language statistics, which hides the HTML from the repository header.
+# The project page is the whole repository, so count it.
+docs/** linguist-documentation=false
+docs/** linguist-detectable=true
